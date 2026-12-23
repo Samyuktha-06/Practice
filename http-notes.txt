@@ -3,3 +3,7 @@ curl -v https://api.github.com/users/Samyuktha-06 gives my git public profile da
 curl -v http://github.com the response asks to visit github with secure connection
 curl -v https://api.github.com/no-such-page returns 400 error, as such a page doesnt exists
 curl -v -X POST https://httpbin.org/post -H Content-Type: application/json -d '{name:Samyuktha}'   , it is a POST method where, it posts json name:Samyuktha to httpbin, a simple http request and response service and receives 200 ok as response
+Status codes,
+200 - ok
+301 - moved permanently, says the resource has new address
+400 - not found

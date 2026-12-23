@@ -1,1 +1,3 @@
-Goals: Linux - Git connection
+HEAD
+Goals: Linux, Git and APIs
+conflict-test

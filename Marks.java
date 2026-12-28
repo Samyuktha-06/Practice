@@ -4,20 +4,20 @@ public class Marks {
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
         int[] marks = new int[5];
-
+        System.out.println("Enter a whole number from 0 to 100");
         for (int i = 0; i < marks.length; i++) {
-            while (true) {
-                System.out.print("Mark " + (i + 1) + " (0-100): ");
-                try {
-                    marks[i] = Integer.parseInt(input.nextLine().trim());
-                    if (marks[i] >= 0 && marks[i] <= 100) {
-                        break;
-                    }
-                } catch (NumberFormatException e) {
-                    // not a number, so ask again
-                }
-                System.out.println("Enter a whole number from 0 to 100");
+       // while(true){
+            System.out.print("Mark " + (i + 1) + " (0-100): ");
+            try {
+                marks[i] = Integer.parseInt(input.nextLine().trim());
+                if (marks[i] < 0 || marks[i] > 100) {
+                    throw new NumberFormatException("Enter valid mark") ;
+                } 
+            }catch (NumberFormatException e) {
+                  System.out.println(e);
+                  i--;
             }
+            
         }
 
         int total = 0;

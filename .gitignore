@@ -1,2 +1,4 @@
 *.class
 .venv/
+tasks.txt
+target/

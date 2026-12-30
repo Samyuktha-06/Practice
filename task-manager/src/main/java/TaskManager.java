@@ -87,6 +87,7 @@ static void delete() {
             Task t = tasklist.get(i);
             if (t.id() == id) {
                 tasklist.remove(t);
+                save();
                 System.out.println("Deleted!");
                 return;
             }

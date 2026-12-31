@@ -1,10 +1,13 @@
 import java.util.*;
 import java.io.IOException;
 import java.nio.file.*;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class TaskManager {
     static ArrayList<Task> tasklist = new ArrayList<>();
-    static final Path FILE = Path.of("tasks.txt");
+    static final Path FILE = Path.of("tasks.json");
+    static final ObjectMapper MAPPER = new ObjectMapper();
     static Scanner sc = new Scanner(System.in);
     static int nextId = 1;
 
@@ -25,17 +28,6 @@ public class TaskManager {
         }
     }
 
-    static void add() {
-    System.out.print("Title: ");
-    String title = sc.nextLine().trim();
-    if (title.isEmpty()) {
-        System.out.println("Title cannot be empty");
-        return;
-    }
-    tasklist.add(new Task(nextId++, title, false));
-    save();
-    System.out.println("Added!");
-}
 
 static void list() {
     if (tasklist.isEmpty()) {
@@ -59,62 +51,82 @@ static int findIndex(int id) {
     }
     return -1;
 }
+
+static boolean addTask(String title) {
+    if (title.isBlank()) return false;
+    tasklist.add(new Task(nextId++, title.trim(), false));
+    return true;
+}
+
+static boolean completeTask(int id) {
+    int i = findIndex(id);
+    if (i == -1) return false;
+    Task t = tasklist.get(i);
+    tasklist.set(i, new Task(id, t.title(), true));
+    return true;
+}
+
+static boolean deleteTask(int id) {
+    int i = findIndex(id);
+    if (i == -1) return false;
+    tasklist.remove(i);
+    return true;
+}
+
+static void add() {
+    System.out.print("Title: ");
+    if (addTask(sc.nextLine())) {
+        save();
+        System.out.println("Added!");
+    } else {
+        System.out.println("Title cannot be empty");
+    }
+}
+
 static void complete() {
     list();
     System.out.print("Enter ID: ");
     try {
-        int id = Integer.parseInt(sc.nextLine().trim());
-        for (int i = 0; i < tasklist.size(); i++) {
-            Task t = tasklist.get(i);
-            if (t.id() == id) {
-                tasklist.set(i, new Task(id, t.title(), true));
-                save();
-                System.out.println("Completed!");
-                return;
-            }
+        if (completeTask(Integer.parseInt(sc.nextLine().trim()))) {
+            save();
+            System.out.println("Completed!");
+        } else {
+            System.out.println("No task with that ID");
         }
-        System.out.println("No task with that ID");
     } catch (NumberFormatException e) {
         System.out.println("Please enter a number");
     }
 }
+
 static void delete() {
     list();
     System.out.print("Enter ID: ");
     try {
-        int id = Integer.parseInt(sc.nextLine().trim());
-        for (int i = 0; i < tasklist.size(); i++) {
-            Task t = tasklist.get(i);
-            if (t.id() == id) {
-                tasklist.remove(t);
-                save();
-                System.out.println("Deleted!");
-                return;
-            }
+        if (deleteTask(Integer.parseInt(sc.nextLine().trim()))) {
+            save();
+            System.out.println("Deleted!");
+        } else {
+            System.out.println("No task with that ID");
         }
-        System.out.println("No task with that ID");
     } catch (NumberFormatException e) {
         System.out.println("Please enter a number");
     }
 }
 static void save() {
-    List<String> lines = tasklist.stream()
-        .map(t -> t.id() + "\t" + t.done() + "\t" + t.title())
-        .toList();
     try {
-        Files.write(FILE, lines);
+        MAPPER.writerWithDefaultPrettyPrinter().writeValue(FILE.toFile(), tasklist);
     } catch (IOException e) {
         System.out.println("Could not save: " + e.getMessage());
     }
 }
+
 static void load() {
     if (!Files.exists(FILE)) return;
     try {
-        for (String line : Files.readAllLines(FILE)) {
-            String[] p = line.split("\t", 3);
-            int id = Integer.parseInt(p[0]);
-            tasklist.add(new Task(id, p[2], Boolean.parseBoolean(p[1])));
-            nextId = Math.max(nextId, id + 1);
+        List<Task> saved = MAPPER.readValue(FILE.toFile(), new TypeReference<List<Task>>() {});
+        for (Task t : saved) {
+            tasklist.add(t);
+            nextId = Math.max(nextId, t.id() + 1);
         }
     } catch (IOException e) {
         System.out.println("Could not load: " + e.getMessage());

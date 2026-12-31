@@ -2,3 +2,4 @@
 .venv/
 tasks.txt
 target/
+tasks.json
